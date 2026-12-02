@@ -48,15 +48,16 @@ async function getStockBars(stock, db) {
   await db.prepare('INSERT INTO stock_bars(code,name,market,fetched_at,bars) VALUES(?,?,?,?,?)').bind(code, name, market, Date.now(), JSON.stringify(bars)).run();
   return bars;
 }
-// 只用腾龙股份（603158，沪市）——每次随机抽一段它的历史，返回 {code,name,from,to,bars:[{o,c,h,l,v}]}
-// 网络问题立即返回 null（走随机生成兜底）；历史太短则重试，最多 5 次
-const TENGLONG = ['603158', 1, '腾龙股份'];
+// 全市场股票（stocks.json，5925 只）——每局随机抽一只，每局不同，再随机抽一段它的历史，
+// 返回 {code,name,from,to,bars:[{o,c,h,l,v}]}；某只拉不到 K 线或历史太短就换一只，最多 5 次；
+// 5 次都失败返回 null（走随机生成兜底）
 async function pickRealGame(days, db) {
   const need = OPEN + days + 1;
+  if (!STOCKS.length) return null;
   for (let attempt = 0; attempt < 5; attempt++) {
-    const stock = TENGLONG;
+    const stock = STOCKS[Math.floor(Math.random() * STOCKS.length)];
     let raw;
-    try { raw = await getStockBars(stock, db); } catch { return null; }
+    try { raw = await getStockBars(stock, db); } catch { continue; }
     if (!raw || raw.length < need) continue;
     const start = Math.floor(Math.random() * (raw.length - need + 1));
     const win = raw.slice(start, start + need);
