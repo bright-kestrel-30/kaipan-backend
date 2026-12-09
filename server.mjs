@@ -20,6 +20,8 @@ try { STOCKS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.ur
 const ALLOWED_ORIGINS = new Set([
   'https://muse.ai',
   'https://bright-kestrel-30.github.io',
+  'https://carryus.ccwu.cc',
+  'https://www.carryus.ccwu.cc',
 ]);
 
 export const OPEN = 266;
